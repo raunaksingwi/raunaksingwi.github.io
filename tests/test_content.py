@@ -56,14 +56,12 @@ class PersonalWebsiteTests(unittest.TestCase):
     def test_credibility_and_products(self):
         background = block('section', 'background')
         for phrase in (
-            'US O-1A visa',
-            'Alien of Extraordinary Ability',
-            'August 2026',
+            '2x O-1 visa recipient',
             '12 published US patents',
             'Cloud infrastructure, edge computing, and container security',
             'VMware',
             'Salesforce',
-            'New York startup',
+            'Cloaked',
             'Office of the CTO',
             'two-time VMware Global Hackathon winner',
             'RADIO',
@@ -75,10 +73,9 @@ class PersonalWebsiteTests(unittest.TestCase):
         products = block('section', 'products')
         self.assertIn('Ravix', products)
         self.assertIn('Persistent cloud sandbox', products)
-        self.assertIn('Ravioli', products)
-        self.assertIn('Group-chat AI', products)
+        self.assertNotIn('Ravioli', products)
         self.assertIn('href="https://ravix.sh"', HTML)
-        self.assertIn('href="https://tryravioli.com"', HTML)
+        self.assertNotIn('tryravioli.com', HTML)
 
     def test_no_invented_hype_or_private_links(self):
         visible = text(HTML)
@@ -131,6 +128,12 @@ class PersonalWebsiteTests(unittest.TestCase):
         self.assertNotIn('Book time', HTML)
         self.assertNotIn('raunaksingwi.com/cal', HTML)
         self.assertNotIn('/cal', HTML)
+        self.assertNotIn('Ravioli', HTML)
+        self.assertNotIn('tryravioli.com', HTML)
+        self.assertNotIn('O-1A', HTML)
+        self.assertNotIn('August 2026', HTML)
+        self.assertNotIn('New York', HTML)
+        self.assertNotIn('$', HTML)
 
     def test_meta(self):
         for needle in (
