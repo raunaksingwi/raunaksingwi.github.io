@@ -45,6 +45,7 @@ class PersonalWebsiteTests(unittest.TestCase):
         hero = block('section', 'hero')
         self.assertIn('Founder & CEO of Ravix', hero)
         self.assertIn('Raunak Singwi', hero)
+        self.assertIn('I’m building Ravix, where engineering teams work with coding agents together.', hero)
         self.assertIn('South Park Commons', hero)
         self.assertIn('Founder Fellow', hero)
         self.assertIn('Rushabh', hero)
@@ -56,23 +57,18 @@ class PersonalWebsiteTests(unittest.TestCase):
     def test_credibility_and_products(self):
         background = block('section', 'background')
         for phrase in (
-            '2x O-1 visa recipient',
+            '2x O-1 visa recipient.',
             '12 published US patents',
-            'Cloud infrastructure, edge computing, and container security',
-            'VMware',
-            'Salesforce',
-            'Cloaked',
-            'Office of the CTO',
-            'two-time VMware Global Hackathon winner',
-            'RADIO',
-            'about the top 10%',
-            'xLabs',
+            'in cloud infrastructure, edge computing, and container security.',
+            'Before Ravix: VMware, Salesforce, and Cloaked.',
+            'At VMware I worked in the Office of the CTO and xLabs, won the VMware Global Hackathon twice, and was selected four times for RADIO, VMware’s R&D Innovation Offsite (roughly the top 10% of R&D).',
         ):
             self.assertIn(phrase, background)
         self.assertIn('href="https://patents.google.com/?inventor=Raunak+Ravindra+Singwi"', HTML)
         products = block('section', 'products')
         self.assertIn('Ravix', products)
-        self.assertIn('Persistent cloud sandbox', products)
+        self.assertIn('Coding agents, now multiplayer. Your team joins the agent’s thread, prompts it, leaves comments, and tries the app together.', products)
+        self.assertNotIn('Persistent cloud sandbox', products)
         self.assertNotIn('Ravioli', products)
         self.assertIn('href="https://ravix.sh"', HTML)
         self.assertNotIn('tryravioli.com', HTML)
@@ -134,6 +130,8 @@ class PersonalWebsiteTests(unittest.TestCase):
         self.assertNotIn('August 2026', HTML)
         self.assertNotIn('New York', HTML)
         self.assertNotIn('$', HTML)
+        self.assertNotIn('\u2014', HTML)
+        self.assertNotIn('\u2013', HTML)
 
     def test_meta(self):
         for needle in (
@@ -142,9 +140,12 @@ class PersonalWebsiteTests(unittest.TestCase):
         ):
             self.assertIn(needle, HTML)
         title = re.search(r'<title>(.*?)</title>', HTML)[1]
-        self.assertIn('Founder', unescape(title))
-        self.assertIn('Ravix', unescape(title))
-        self.assertNotIn('Ravi Inc', unescape(title))
+        self.assertEqual(unescape(title), 'Raunak Singwi, Founder & CEO of Ravix')
+        desc = re.search(r'name="description" content="(.*?)"', HTML)[1]
+        self.assertEqual(
+            unescape(desc),
+            'Founder & CEO of Ravix, multiplayer coding agents. 2x O-1 visa recipient with 12 published US patents.',
+        )
 
     def test_shortcut_paths_are_not_files(self):
         for path in ('li', 'insta', 'x', 'meets', 'yt'):
