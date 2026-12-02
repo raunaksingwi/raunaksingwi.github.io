@@ -448,6 +448,8 @@ h1 .line { display: block; }
 .colophon a:hover { color: var(--cream); }
 
 @media (max-width: 860px) {
+  /* Sticky header grows to two or three rows. Keep anchored headings below it. */
+  [id] { scroll-margin-top: 168px; }
   .nav {
     grid-template-columns: 1fr auto;
     grid-template-areas:
