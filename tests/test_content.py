@@ -24,6 +24,7 @@ class PersonalWebsiteTests(unittest.TestCase):
     def test_no_external_runtime_dependencies(self):
         self.assertNotRegex(HTML, r'<script[^>]+src="https?://')
         self.assertNotRegex(HTML, r'<link[^>]+rel="stylesheet"[^>]+href="https?://')
+        self.assertNotIn('<script src=', HTML)
 
     def test_local_assets_exist(self):
         refs = re.findall(r'(?:src|href)="(assets/[^"#]+)"', HTML)
@@ -31,51 +32,106 @@ class PersonalWebsiteTests(unittest.TestCase):
             refs += [part.split()[0] for part in srcset.split(',')]
         for ref in refs:
             self.assertTrue((ROOT / ref).is_file(), ref)
+        self.assertTrue((ROOT / 'assets/og.jpg').is_file())
 
-    def test_ravix_is_one_modest_section(self):
-        for phrase in ('Ravix', 'Claude Code', 'Codex', 'multiplayer'):
-            self.assertIn(phrase, block('section', 'now'))
-        self.assertIn('Rushabh', HTML)
-        self.assertNotIn('Request a Ravix invite', HTML)
+    def test_static_only(self):
+        self.assertTrue((ROOT / '.nojekyll').is_file())
+
+    def test_ceo_before_personal(self):
+        self.assertLess(HTML.index('id="hero"'), HTML.index('id="personal"'))
+        self.assertLess(HTML.index('id="background"'), HTML.index('id="products"'))
+        self.assertLess(HTML.index('id="products"'), HTML.index('id="speaking"'))
+        self.assertLess(HTML.index('id="speaking"'), HTML.index('id="personal"'))
+        hero = block('section', 'hero')
+        self.assertIn('Founder & CEO of Ravi Inc', hero)
+        self.assertIn('Raunak Singwi', hero)
+        self.assertIn('San Francisco', hero)
+        self.assertIn('South Park Commons', hero)
+        self.assertIn('Founder Fellow', hero)
+        self.assertIn('Rushabh', hero)
+        self.assertNotIn('Poet', hero)
+        self.assertNotIn('skate', hero.lower())
+
+    def test_credibility_and_products(self):
+        background = block('section', 'background')
+        for phrase in (
+            'US O-1A visa',
+            'Alien of Extraordinary Ability',
+            'August 2026',
+            '12 published US patents',
+            'Cloud infrastructure, edge computing, and container security',
+            'VMware',
+            'Salesforce',
+            'New York startup',
+            'Office of the CTO',
+            'two-time VMware Global Hackathon winner',
+            'RADIO',
+            'about the top 10%',
+            'xLabs',
+        ):
+            self.assertIn(phrase, background)
+        self.assertIn('href="https://patents.google.com/?inventor=Raunak+Ravindra+Singwi"', HTML)
+        products = block('section', 'products')
+        self.assertIn('Ravix', products)
+        self.assertIn('Persistent cloud sandbox', products)
+        self.assertIn('Ravioli', products)
+        self.assertIn('Group-chat AI', products)
         self.assertIn('href="https://ravix.sh"', HTML)
-        for stale in ('Ravioli', 'Jino', 'tryravioli.com', 'ravi.app'):
-            self.assertNotIn(stale, HTML)
+        self.assertIn('href="https://tryravioli.com"', HTML)
 
-    def test_speaking_rail(self):
-        rail = block('aside', 'speaking')
-        self.assertIn('Public speaking', rail)
-        items = re.findall(r'<li><b>.*?</li>', re.search(r'<ol class="awards"[^>]*>(.*?)</ol>', HTML, re.S)[1])
-        self.assertEqual(len(items), 11)
-        self.assertIn('Jamia Millia Islamia', items[0])
-        self.assertIn('Intra-College', items[-1])
-        for phrase in ('Jamia Millia Islamia', 'IIM Bangalore', 'Orator of the Year', 'Toastmasters'):
-            self.assertIn(phrase, rail)
-
-    def test_contact_links(self):
-        for url in ('mailto:raunaksingwi7@gmail.com', 'https://www.linkedin.com/in/raunak-singwi/',
-                    'https://x.com/raunak_singwi', 'https://www.instagram.com/raunaksingwi/',
-                    'https://www.youtube.com/@raunaksingwi',
-                    'https://github.com/raunaksingwi'):
-            self.assertIn('href="' + url + '"', HTML)
-
-    def test_hobbies(self):
-        off = block('section', 'off-hours')
-        for phrase in ('Poetry', 'Skateboarding', 'Stand-up comedy'):
-            self.assertIn(phrase, off)
-        self.assertIn('href="https://www.instagram.com/raunaksingwi.poetry/"', HTML)
-
-    def test_v3_asks(self):
+    def test_no_invented_hype_or_private_links(self):
+        visible = text(HTML)
+        for phrase in (
+            '$400', '400K', '30,000', 'meet.google.com', 'ravi.app', 'Jino',
+            'revolutionary', 'cutting-edge', 'world-class', 'unicorn', 'visionary',
+            'disrupt', '10x',
+        ):
+            self.assertNotIn(phrase, HTML)
+            self.assertNotIn(phrase.lower(), visible.lower())
         self.assertNotIn('<em>', HTML)
         self.assertNotIn('show-all', HTML)
-        for word in ('debater', 'speaker.', 'Speaker,'.lower()):
-            self.assertNotIn(word, text(HTML.split('<aside')[0]).lower() if word != 'speaker,' else '')
 
-    def test_no_meet_link(self):
-        self.assertNotIn('meet.google.com', HTML)
+    def test_speaking_order(self):
+        speaking = block('section', 'speaking')
+        self.assertIn('Public speaking', speaking)
+        items = re.findall(r'<li>(.*?)</li>', re.search(r'<ol class="awards"[^>]*>(.*?)</ol>', HTML, re.S)[1], re.S)
+        self.assertEqual(len(items), 11)
+        places = [text(item) for item in items]
+        self.assertIn('Jamia Millia Islamia', places[0])
+        self.assertTrue(places[0].startswith('2nd'))
+        self.assertIn('IIM Bangalore', places[1])
+        self.assertIn('Intra-College', places[-1])
+        for phrase in ('Jamia Millia Islamia', 'IIM Bangalore', 'Orator of the Year', 'Toastmasters'):
+            self.assertIn(phrase, speaking)
+
+    def test_personal_section(self):
+        personal = block('section', 'personal')
+        for phrase in ('Poetry', 'Skateboarding', 'Stand-up comedy'):
+            self.assertIn(phrase, personal)
+        self.assertIn('href="https://www.instagram.com/raunaksingwi.poetry/"', HTML)
+        self.assertLess(len(personal), len(block('section', 'background')))
+
+    def test_contact_links(self):
+        for url in (
+            'mailto:raunaksingwi7@gmail.com',
+            'https://www.linkedin.com/in/raunak-singwi',
+            'https://x.com/raunak_singwi',
+            'https://github.com/raunaksingwi',
+            'https://www.youtube.com/@raunaksingwi',
+            'https://www.instagram.com/raunaksingwi/',
+            'https://raunaksingwi.com/cal',
+        ):
+            self.assertIn('href="' + url + '"', HTML)
 
     def test_meta(self):
-        for needle in ('og:image', 'twitter:card', 'rel="canonical"', 'name="description"', 'favicon.svg'):
+        for needle in (
+            'og:image', 'og:image:alt', 'twitter:card', 'rel="canonical"',
+            'name="description"', 'favicon.svg', 'Founder',
+        ):
             self.assertIn(needle, HTML)
+        title = re.search(r'<title>(.*?)</title>', HTML)[1]
+        self.assertIn('Founder', unescape(title))
+        self.assertIn('Ravi Inc', unescape(title))
 
     def test_shortcut_paths_are_not_files(self):
         for path in ('li', 'insta', 'x', 'meets', 'yt'):
