@@ -43,14 +43,15 @@ class PersonalWebsiteTests(unittest.TestCase):
         self.assertLess(HTML.index('id="products"'), HTML.index('id="speaking"'))
         self.assertLess(HTML.index('id="speaking"'), HTML.index('id="personal"'))
         hero = block('section', 'hero')
-        self.assertIn('Founder & CEO of Ravi Inc', hero)
+        self.assertIn('Founder & CEO of Ravix', hero)
         self.assertIn('Raunak Singwi', hero)
-        self.assertIn('San Francisco', hero)
         self.assertIn('South Park Commons', hero)
         self.assertIn('Founder Fellow', hero)
         self.assertIn('Rushabh', hero)
         self.assertNotIn('Poet', hero)
         self.assertNotIn('skate', hero.lower())
+        hero_html = HTML.split('id="hero"', 1)[1].split('id="background"', 1)[0]
+        self.assertIn('href="https://ravix.sh"', hero_html)
 
     def test_credibility_and_products(self):
         background = block('section', 'background')
@@ -119,9 +120,17 @@ class PersonalWebsiteTests(unittest.TestCase):
             'https://github.com/raunaksingwi',
             'https://www.youtube.com/@raunaksingwi',
             'https://www.instagram.com/raunaksingwi/',
-            'https://raunaksingwi.com/cal',
         ):
             self.assertIn('href="' + url + '"', HTML)
+
+    def test_no_company_name_location_or_booking(self):
+        visible = text(HTML)
+        self.assertIsNone(re.search(r'\bRavi\b', visible))
+        self.assertNotIn('Ravi Inc', HTML)
+        self.assertNotIn('San Francisco', HTML)
+        self.assertNotIn('Book time', HTML)
+        self.assertNotIn('raunaksingwi.com/cal', HTML)
+        self.assertNotIn('/cal', HTML)
 
     def test_meta(self):
         for needle in (
@@ -131,7 +140,8 @@ class PersonalWebsiteTests(unittest.TestCase):
             self.assertIn(needle, HTML)
         title = re.search(r'<title>(.*?)</title>', HTML)[1]
         self.assertIn('Founder', unescape(title))
-        self.assertIn('Ravi Inc', unescape(title))
+        self.assertIn('Ravix', unescape(title))
+        self.assertNotIn('Ravi Inc', unescape(title))
 
     def test_shortcut_paths_are_not_files(self):
         for path in ('li', 'insta', 'x', 'meets', 'yt'):

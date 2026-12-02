@@ -107,8 +107,8 @@ h1, h2, h3 { font-weight: 400; }
 }
 .nav {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas: "home links cta";
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "home links";
   align-items: center;
   column-gap: 28px;
   min-height: 68px;
@@ -133,7 +133,6 @@ h1, h2, h3 { font-weight: 400; }
   justify-content: flex-end;
   gap: 2px 22px;
 }
-.nav-cta { grid-area: cta; }
 .nav-links a {
   color: var(--denim);
   font-size: 14.5px;
@@ -143,28 +142,13 @@ h1, h2, h3 { font-weight: 400; }
   display: inline-flex;
   align-items: center;
 }
-.nav-links a:not(.btn):hover { color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  background: var(--navy);
-  color: var(--cream);
-  border: 1px solid var(--navy);
-  border-radius: 2px;
-  font-size: 15px;
-  font-weight: 550;
-  letter-spacing: -0.011em;
-  text-decoration: none;
-  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+.nav-links a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
+.label a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
-.btn:hover { background: var(--denim); border-color: var(--denim); color: var(--cream); }
-.btn-small { padding: 0 14px; font-size: 14px; }
-.nav-links a.btn { color: var(--cream); }
-.nav-links a.btn:hover { color: var(--cream); text-decoration: none; }
+.label a:hover { text-decoration-thickness: 2px; }
 
 /* Hero */
 .hero { padding: clamp(40px, 5.5vw, 72px) 0 0; }
@@ -426,13 +410,6 @@ h1 .line { display: block; }
   text-decoration-color: rgba(152, 198, 223, 0.85);
 }
 .socials a:hover { text-decoration-color: var(--cream); }
-.contact-cta { margin: 28px 0 0; }
-.btn-light {
-  background: var(--cream);
-  color: var(--navy);
-  border-color: var(--cream);
-}
-.btn-light:hover { background: var(--sky); border-color: var(--sky); color: var(--ink); }
 .colophon {
   display: flex;
   justify-content: space-between;
@@ -451,12 +428,12 @@ h1 .line { display: block; }
   /* Sticky header grows to two or three rows. Keep anchored headings below it. */
   [id] { scroll-margin-top: 168px; }
   .nav {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     grid-template-areas:
-      "home cta"
-      "links links";
+      "home"
+      "links";
     row-gap: 0;
-    align-items: center;
+    align-items: start;
   }
   .nav-links { justify-content: flex-start; gap: 0 14px; }
   .nav-links a { font-size: 14px; }
@@ -501,6 +478,5 @@ h1 .line { display: block; }
   .site-header { position: static; }
   .contact { background: #fff; color: #000; }
   .contact .label, .email, .socials a, .colophon, .colophon a { color: #000; }
-  .btn, .btn-light { background: #fff; color: #000; border-color: #000; }
   a { text-decoration: underline; }
 }
